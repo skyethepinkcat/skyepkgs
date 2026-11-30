@@ -17,7 +17,7 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "claude";
-    version = "6.6395.0,d71a20056be3b25708751e98bef60759ea1f441b";
+    version = "7.37095.0,bc368c812ec26d3a5740519cc4d5cb69bbe43025";
 
     src = fetchzip {
       url = "https://downloads.claude.ai/releases/darwin/universal/${version1}/Claude-${version2}.zip";
