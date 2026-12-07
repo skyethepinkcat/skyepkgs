@@ -19,16 +19,16 @@ jobs:
         with:
           fetch-depth: 2
 
-      - uses: cachix/install-nix-action@v32
-        with:
-          extra_nix_config: |
-            experimental-features = nix-command flakes
 
-      - uses: cachix/cachix-action@v17
+      - uses: samueldr/lix-gha-installer-action@v2026-06-15
+
+      - name: Setup Attic cache
+        uses: ryanccn/attic-action@v0
         with:
-          name: skyethepinkcat
-          # If you chose API tokens for write access OR if you have a private cache
-          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          endpoint: "https://nix-cache.skyenet.online"
+          cache: "skyenet"
+          token: ${{ secrets.ATTIC_AUTH_TOKEN }}
+          skip-use: true
 
       - name: Find changed package directories
         id: changed

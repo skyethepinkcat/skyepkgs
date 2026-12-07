@@ -9,7 +9,15 @@ set -euo pipefail
 FLAKE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYSTEM=$(nix eval --impure --raw --expr 'builtins.currentSystem')
 
+# Copy flake source (and inputs) into the nix store. Evaluation can reference
+# store paths of the source without realising them, which makes updateScripts
+# fail. Source changes after each update, so call before every eval/update.
+ensure_source_in_store() {
+  nix flake archive --no-write-lock-file "${FLAKE_ROOT}" >/dev/null
+}
+
 discover_updatable() {
+  ensure_source_in_store
   nix eval --raw "${FLAKE_ROOT}#packages.${SYSTEM}" \
     --apply 'pkgs:
       let names = builtins.attrNames pkgs;
@@ -35,5 +43,6 @@ fi
 echo "Updating: ${packages[*]}"
 for pkg in "${packages[@]}"; do
   echo "==> $pkg"
+  ensure_source_in_store
   nix-update --flake --use-update-script "$pkg"
 done

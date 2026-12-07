@@ -16,11 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: cachix/install-nix-action@v32
-        with:
-          nix_path: nixpkgs=channel:nixos-unstable
-          extra_nix_config: |
-            experimental-features = nix-command flakes
+      - uses: samueldr/lix-gha-installer-action@v2026-06-15
 
       - name: Setup Attic cache
         uses: ryanccn/attic-action@v0
@@ -28,12 +24,12 @@ jobs:
           endpoint: "https://nix-cache.skyenet.online"
           cache: "skyenet"
           token: ${{ secrets.ATTIC_AUTH_TOKEN }}
+          skip-use: true
 
       - name: Run update script
         run: nix shell nixpkgs#nix-update -c ./update.sh claude --impure
         env:
           NIXPKGS_ALLOW_UNFREE: "1"
-          NIX_CONFIG: "fallback = 1"
 
 
       - uses: peter-evans/create-pull-request@v8
