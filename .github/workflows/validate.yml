@@ -5,7 +5,26 @@ on:
     branches: [main]
   pull_request:
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      nix: ${{ steps.filter.outputs.nix }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            nix:
+              - '**/*.nix'
+              - 'flake.lock'
+              - 'pkgs/**'
   validate:
+    needs: changes
+    if: needs.changes.outputs.nix == 'true'
     name: Evaluate derivations (${{ matrix.system }})
     runs-on: ${{ matrix.runner }}
     strategy:
