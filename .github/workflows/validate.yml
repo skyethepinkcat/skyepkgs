@@ -19,13 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: samueldr/lix-gha-installer-action@v2026-06-15
+      - name: Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          authkey: ${{ secrets.TAILSCALE_AUTHKEY }}
+
       - name: Setup Attic cache
         uses: ryanccn/attic-action@v0
         with:
           endpoint: https://nix-cache.skyenet.online
           cache: skyenet
           token: ${{ secrets.ATTIC_AUTH_TOKEN }}
-          skip-use: true
       - name: Evaluate all package derivations
         run: |
           nix run nixpkgs#nix-fast-build -- --skip-cached --attic-cache skyenet --impure
