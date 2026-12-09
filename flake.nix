@@ -78,6 +78,9 @@
           iterm2-shell-integration = import ./modules/home-manager/iterm2-shell-integration.nix;
           default = import ./modules/home-manager/default.nix;
         };
+        nixosModules = {
+          default = import ./modules/nixos/default.nix;
+        };
 
         templates.ruby = {
           path = ./templates/ruby;
